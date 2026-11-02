@@ -42,25 +42,39 @@ merel/
 ## Modules and dependencies
 
 ```
-android/   ios/ (later)                 server/
-     \       /                             │
-   core/domain                             │
-        │                                  │
- core/data  core/security  core/backup     │
-                              │            │
-                        core/protocol <────┘
+android/   ios/ (later)                       server/
+     \       /                                   │
+    core/domain                                  │
+         │                                       │
+    core/backup                                  │
+         │                                       │
+    core/data                                    │
+         │                                       │
+  core/security          core/protocol <─────────┘
 ```
 
-Each layer depends only on the layers below it. UIs only talk to `core/domain`, which relies on three services: data, security and backup. The server only shares `core/protocol`, never the cryptography.
+Each module depends only on modules in the layers below it:
+
+| Module | Depends on |
+| --- | --- |
+| `core/protocol` | Nothing |
+| `core/security` | Nothing |
+| `core/data` | `core/security` |
+| `core/backup` | `core/data`, `core/security`, `core/protocol` |
+| `core/domain` | `core/data`, `core/security`, `core/backup`, `core/protocol` |
+| `android/`, `ios/` | `core/domain` only |
+| `server/` | `core/protocol` only |
+
+UIs only talk to `core/domain`. The server only shares `core/protocol`, never the cryptography.
 
 ## Shared core
 
-The core holds all logic that touches data and security; UIs only display and forward actions. It starts with five small modules, one of them tiny and dedicated to exchange formats: this guarantees the server never embeds the cryptography. Absolute rule: no core module depends on Android, iOS or a UI library.
+The core holds all logic that touches data and security; UIs only display and forward actions. It starts with five small modules, one of them tiny and dedicated to exchange formats: this guarantees the server never embeds the cryptography. Absolute rule: common code never depends on a platform, and no core module depends on a UI library. Platform source sets (`androidMain`, later `iosMain`) may use the platform SDK, for example the Keystore or Health Connect.
 
 | Module | Responsibility | Specific rule |
 | --- | --- | --- |
 | `data` | Health types, encrypted database, Health Connect import (HealthKit later), precomputed aggregates | Incremental reads only; every migration tested against a database from the previous version |
-| `security` | Master key, encryption, Argon2id, recovery key, passkey | The only module allowed to call libsodium; official test vectors; no secret leaves it in plaintext |
+| `security` | Master key, encryption, Argon2id, recovery key, passkey | The only module allowed to call libsodium; depends on nothing; official test vectors; no secret leaves it in plaintext |
 | `backup` | Segments, versioned manifest, upload and restore | Rejects any manifest whose version went backwards |
 | `protocol` | Server request and response formats | Shared with the server; depends on nothing; every change is backward compatible |
 | `domain` | Use cases: dashboard, trends, export, manual entry | The single entry point from UIs into the core |
@@ -137,7 +151,7 @@ Every change goes through the same automated checks before it is merged. Enginee
 ## Conventions
 
 - **Package naming:** `eu.merel.*`, consistent with `eu.merel.ui.theme` already used by the design system. Application ID: `eu.merel.health`.
-- **Licence:** AGPL 3.0 for the whole repository, with a licence header in every file, checked automatically. The Merel name and logo are not covered by the licence and remain protected.
+- **Licence:** AGPL 3.0 for the whole repository. Every Kotlin and Gradle file starts with the SPDX header `AGPL-3.0-only`, checked by static analysis; the `LICENSE.md` file at the root covers every other file. The Merel name and logo are not covered by the licence and remain protected (see `TRADEMARKS.md`).
 - **Versions:** semantic versioning; the backup format carries its own version, independent of the app version.
 - **Commit messages:** Conventional Commits (type, scope, description), which allows generating release notes.
 - **Architecture decisions:** each structural choice is recorded in `docs/decision-register.md`, with the options compared and the reasons.
@@ -150,5 +164,6 @@ Before building the product, a two-to-three-week technical prototype must resolv
 - [ ] SQLDelight with SQLCipher in the shared core: effective encryption and performance on an entry-level device.
 - [ ] libsodium binding for Kotlin Multiplatform: maturity, maintenance, compatibility with reproducible builds.
 - [ ] Health Connect: incremental reads and real limits on access to history.
+- [ ] Health Connect on /e/OS: check that versions based on Android 14 and later ship the Health Connect module.
 - [ ] Passkey as an unlock method: support across password managers.
 - [ ] A complete round trip: import, encrypted database, backup to a test server, restore on a second device.

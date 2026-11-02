@@ -21,6 +21,7 @@ This register records the structural technical choices of the project: the conte
 | D9 | Repository layout | Monorepo | Medium | Decided |
 | D10 | Authentication | Password-derived secret, OPAQUE reassessed later | Medium | Decided |
 | D11 | Email address | Optional, recommended | Low | Open |
+| D12 | Authentication secret on the server | SHA-256 hash from the JDK, constant-time comparison | Low | Decided |
 
 ## D1 Mobile development approach
 
@@ -202,6 +203,23 @@ This register records the structural technical choices of the project: the conte
 | None | Maximum minimisation | No way to inform a user of an incident or an important change |
 
 **Leaning: optional, strongly suggested when subscribing**, with a clear explanation of what it is used for. To be decided before the beta.
+
+## D12 Authentication secret on the server
+
+**Context:** to sign in, the app sends the authentication secret derived from the password (D10). The server must check it without keeping anything that would let someone else sign in if its account database leaked. The server never depends on `core/security` and has no reason to embed a cryptographic library.
+
+| Option | Advantages | Drawbacks |
+| --- | --- | --- |
+| Store the secret as received | Simplest | A leaked account database lets anyone sign in as any user, download their encrypted copies and delete their backups |
+| SHA-256 hash from the JDK, compared with `MessageDigest.isEqual` | Standard primitive already in the JDK, no dependency; the stored value is useless for signing in; the comparison time does not depend on the contents | Adds no work factor against password guessing |
+| Slow hash on the server (Argon2id, bcrypt) | Adds a work factor to each guess | Needs a cryptographic library on the server; CPU cost on every sign-in |
+| HMAC with a server-side key | A leaked database alone does not even allow guessing | A server secret to store, protect and rotate |
+
+**Decision: SHA-256 hash from the JDK, compared in constant time with `MessageDigest.isEqual`.** The secret is the output of Argon2id computed on the device, so every password guess already costs one Argon2id computation: a slow hash on the server would add little. A plain hash is enough to make the stored value useless for signing in, with no dependency and no cryptographic library on the server.
+
+**Why not the others:** storing the secret as received turns a database leak into account takeover. A slow hash or an HMAC would bring a cryptographic library or a secret key to manage onto a server designed to hold neither.
+
+**Cost of reversing:** low. The server receives the secret at each sign-in and can store a new form of it then.
 
 ## Decisions to be made later
 

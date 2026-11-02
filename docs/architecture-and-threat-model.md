@@ -82,7 +82,7 @@ The app keeps its own encrypted copy of the data in addition to Health Connect. 
 - **Protected screens:** content hidden in the recent apps preview and screenshots blocked on sensitive screens (can be turned off).
 - **Excluded from Android system backup:** the database and keys never go to the manufacturer's cloud; our own encrypted backup replaces it.
 
-**Flow with Health Connect:** read the data the user authorises, import it into the encrypted database, and write back only entries made in our app. Each data category has a separate permission, revocable at any time in Android settings.
+**Flow with Health Connect:** read the data the user authorises, import it into the encrypted database, and write back only entries made in our app. Each data category has a separate permission, revocable at any time in Android settings. If Health Connect is not available on the device, version 1 works in a degraded mode limited to manual entry, and the app explains why to the user.
 
 ## Key hierarchy and end-to-end encryption
 
@@ -102,7 +102,7 @@ All backed-up data is encrypted under a single master key, generated on the devi
 - Data key derivation with a standard key derivation function and a distinct context per purpose.
 - Library: libsodium, used from the shared Kotlin Multiplatform core. The exact Kotlin binding will be chosen during the prototype (maturity, maintenance, existing audits).
 
-**Authentication is separate from encryption.** The password never leaves the device. To sign in, the app derives from the password an authentication secret distinct from the encryption key, so the server cannot decrypt anything even when it observes a sign-in. Version 1 uses this derived secret; an augmented password-authenticated key exchange such as OPAQUE will be reassessed later as a stronger alternative.
+**Authentication is separate from encryption.** The password never leaves the device. To sign in, the app derives from the password an authentication secret distinct from the encryption key, so the server cannot decrypt anything even when it observes a sign-in. The server stores only a SHA-256 hash of this secret, computed with the JDK and compared in constant time with `MessageDigest.isEqual`: a leaked account database does not let anyone sign in as the user, and the server needs no cryptographic library (decision D12). Version 1 uses this derived secret; an augmented password-authenticated key exchange such as OPAQUE will be reassessed later as a stronger alternative.
 
 ## Backup, restore and recovery
 
@@ -145,7 +145,7 @@ The server is deliberately minimal: it authenticates, stores encrypted blocks an
 
 - Authentication and account management API.
 - Object storage for encrypted segments and encrypted copies of the master key, with an HDS-certified host located in the European Union.
-- Minimal account database: identifier, derived authentication secret, subscription status, quotas.
+- Minimal account database: identifier, SHA-256 hash of the derived authentication secret, subscription status, quotas.
 - Code published under the AGPL.
 
 **What the server never does:** behavioural analysis, audience measurement, notifications through Google services, logging of request content.
