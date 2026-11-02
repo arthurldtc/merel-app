@@ -1,0 +1,11 @@
+# Every version is pinned exactly. Kotlin and the Android Gradle plugin are
+# chosen together: Kotlin 2.4.21 is tested with the Android Gradle plugin up
+# to 9.3.x and with Gradle up to 9.7.x.
+
+[versions]
+agp = "9.3.3"
+kotlin = "2.4.21"
+
+[libraries]
+android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

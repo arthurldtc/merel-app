@@ -36,7 +36,9 @@ merel/
 ├── server/               Backup server: one module
 ├── design/               tokens.json, assets and generated code (Compose, CSS, Swift)
 ├── web/                  Website
-└── docs/                 Documentation and decision register
+├── docs/                 Documentation and decision register
+├── buildSrc/             Shared build settings and the core module convention
+└── gradle/               Gradle wrapper and version catalog (every version pinned)
 ```
 
 ## Modules and dependencies
