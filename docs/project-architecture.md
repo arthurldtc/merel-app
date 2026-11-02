@@ -1,0 +1,154 @@
+# Project architecture
+
+One repository, one language (Kotlin) from the app to the server, and a strict separation between a shared core, tested and audited once, and native user interfaces per platform. The security design is described in `architecture-and-threat-model.md`.
+
+## Guiding principle: sobriety
+
+We aim for the best ratio between amount of code and value delivered. No module, tool or dependency is added without a concrete, present problem to solve; we split when it becomes necessary, never in anticipation. The effort saved goes into the quality of the interface.
+
+## Structural decisions
+
+| Topic | Decision |
+| --- | --- |
+| Repository | Single monorepo |
+| Mobile approach | Kotlin Multiplatform: shared core, native UIs (Jetpack Compose on Android, SwiftUI on iOS) |
+| Server | Kotlin with Ktor; PostgreSQL, S3-compatible object storage, HDS-certified host in the EU |
+| Local database | SQLDelight with SQLCipher |
+| Cryptography | libsodium |
+| Dependency injection | Metro |
+| Code hosting and continuous integration | GitHub with GitHub Actions |
+| Licence | AGPL 3.0 for the whole repository |
+| Android build variants | `play`, `fdroid`, `offline` (Gradle product flavors) |
+| Minimum Android version | Android 9 (API 28), the minimum required by Health Connect |
+
+## Repository layout
+
+```
+merel/
+├── core/                 Shared Kotlin Multiplatform core
+│   ├── data/             Model, encrypted database, Health Connect / HealthKit import, aggregates
+│   ├── security/         Keys, encryption (libsodium), recovery
+│   ├── backup/           Backup and restore
+│   ├── protocol/         Formats exchanged with the server (shared with server/)
+│   └── domain/           Use cases, the entry point for UIs
+├── android/              Android app: one module, one package per feature
+├── ios/                  iOS app, later
+├── server/               Backup server: one module
+├── design/               tokens.json, assets and generated code (Compose, CSS, Swift)
+├── web/                  Website
+└── docs/                 Documentation and decision register
+```
+
+## Modules and dependencies
+
+```
+android/   ios/ (later)                 server/
+     \       /                             │
+   core/domain                             │
+        │                                  │
+ core/data  core/security  core/backup     │
+                              │            │
+                        core/protocol <────┘
+```
+
+Each layer depends only on the layers below it. UIs only talk to `core/domain`, which relies on three services: data, security and backup. The server only shares `core/protocol`, never the cryptography.
+
+## Shared core
+
+The core holds all logic that touches data and security; UIs only display and forward actions. It starts with five small modules, one of them tiny and dedicated to exchange formats: this guarantees the server never embeds the cryptography. Absolute rule: no core module depends on Android, iOS or a UI library.
+
+| Module | Responsibility | Specific rule |
+| --- | --- | --- |
+| `data` | Health types, encrypted database, Health Connect import (HealthKit later), precomputed aggregates | Incremental reads only; every migration tested against a database from the previous version |
+| `security` | Master key, encryption, Argon2id, recovery key, passkey | The only module allowed to call libsodium; official test vectors; no secret leaves it in plaintext |
+| `backup` | Segments, versioned manifest, upload and restore | Rejects any manifest whose version went backwards |
+| `protocol` | Server request and response formats | Shared with the server; depends on nothing; every change is backward compatible |
+| `domain` | Use cases: dashboard, trends, export, manual entry | The single entry point from UIs into the core |
+
+**Splitting rule:** a module is split only when it becomes hard to understand as a whole, or when another part needs a portion of it without the rest. Platform-specific parts (Keystore, Health Connect, HealthKit) are declared in common code and implemented per platform with the standard Kotlin Multiplatform `expect`/`actual` mechanism.
+
+## Android app
+
+The Android app is a single module, organised in one package per feature following the design system navigation (Today, Topics, Settings, plus Backup and First launch). Splitting into separate modules will only be justified if build times or team size require it.
+
+**Layers:**
+
+- **Screens:** one package per feature; a feature never calls another directly, they communicate through navigation.
+- **Theme:** token values generated from `design/tokens.json`; `MerelTheme` (package `eu.merel.ui.theme`), its mapping to the Material 3 `ColorScheme` and the design system components are written by hand on top of them. No screen defines its own color or size.
+- **Assembly:** entry point, navigation and the dependency graph. Variants are Gradle product flavors: each can change the manifest (the `offline` flavor has no internet permission) and its own dependencies (billing only in `play`), and the graph wires the right pieces for each.
+
+**Build variants:**
+
+| Variant | Distribution | Network | Backup | Payment |
+| --- | --- | --- | --- | --- |
+| `play` | Play Store | Yes | Yes | Play Store billing |
+| `fdroid` | F-Droid | Yes | Yes | Payment outside the store, method to be defined |
+| `offline` | F-Droid | No internet permission | No | None |
+
+**Points of attention:**
+
+- No dependency on Google services in code shared by the variants: Play Store billing is isolated in the `play` variant only.
+- Health data never appears in logs, including in debug builds.
+- System widgets and shortcuts are planned from the start, so the app can serve as the default health app of a system.
+
+## Backup server
+
+The server stays deliberately small: it authenticates, enforces quotas, stores encrypted blocks and knows the subscription status. It never depends on `core/security`: it has nothing to decrypt.
+
+- **Technology:** Kotlin with Ktor, which reuses `core/protocol` and keeps a single language.
+- **Data:** PostgreSQL for accounts and quotas; S3-compatible object storage for encrypted segments and encrypted copies of the master key.
+- **Deployment:** containers with an HDS-certified host in the EU, with no dependency on a host's proprietary service, so the host can be changed without rewriting anything.
+- **Environments:** local development, staging and production strictly separated; no real data in staging.
+- **Logging:** never any request content; IP addresses kept for the period set after legal review.
+- **Self-hosting:** since the server is AGPL, advanced users can host their own.
+
+## Design token pipeline
+
+`design/tokens.json` is the single source of visual truth: no color, size or duration is written anywhere else in the code.
+
+1. A design change is made only in `tokens.json`.
+2. The generator produces the token values for Compose (colors, dimensions in dp, type sizes in sp, durations, easings, radii, shape parameters). CSS output for `web/` and the iOS export are added only when those targets exist.
+3. Generated files are committed but never edited by hand.
+4. Continuous integration regenerates everything and fails if the result differs from what is committed: the interface can never drift from the design system.
+5. A static analysis rule flags any color or dimension hardcoded in a screen.
+
+**Fonts:** system font for the interface; Atkinson Hyperlegible embedded for figures and titles.
+
+## Quality, continuous integration and reproducible builds
+
+Every change goes through the same automated checks before it is merged. Engineering rigour has to be enforced by tooling, not only intended.
+
+| Check | What it verifies | Blocking |
+| --- | --- | --- |
+| Core tests | Business logic, database migrations, backup format | Yes |
+| Cryptographic test vectors | Results identical to published reference values | Yes |
+| End-to-end backup test | Full backup then restore, identical data; on an emulator, before each release | Yes |
+| Static analysis and formatting | Style, common errors, hardcoded design values | Yes |
+| Dependency verification | Library checksums match the pinned list | Yes |
+| Token sync | Generated files identical to `tokens.json` | Yes |
+| Reproducible build | Two independent builds produce an identical file | Yes, for every published release |
+| Software bill of materials (SBOM) | Published inventory of dependencies | No, published with each release |
+| Health data in logs | No sensitive data in any log output | Yes |
+
+**Where checks run:** GitHub Actions builds and runs the tests on every change, and the emulator tests before each release; F-Droid rebuilds every published release itself. No dedicated CI server as long as this is enough.
+
+**Working rules:** no merge without review; any change to `core/security` or `core/backup` requires a dedicated, careful review and updates the threat model document when needed.
+
+## Conventions
+
+- **Package naming:** `eu.merel.*`, consistent with `eu.merel.ui.theme` already used by the design system. Application ID: `eu.merel.health`.
+- **Licence:** AGPL 3.0 for the whole repository, with a licence header in every file, checked automatically. The Merel name and logo are not covered by the licence and remain protected.
+- **Versions:** semantic versioning; the backup format carries its own version, independent of the app version.
+- **Commit messages:** Conventional Commits (type, scope, description), which allows generating release notes.
+- **Architecture decisions:** each structural choice is recorded in `docs/decision-register.md`, with the options compared and the reasons.
+- **Language:** code, comments and technical documentation in English; user interface in French and English from version 1.
+
+## Next steps
+
+Before building the product, a two-to-three-week technical prototype must resolve the uncertainties that could challenge this architecture:
+
+- [ ] SQLDelight with SQLCipher in the shared core: effective encryption and performance on an entry-level device.
+- [ ] libsodium binding for Kotlin Multiplatform: maturity, maintenance, compatibility with reproducible builds.
+- [ ] Health Connect: incremental reads and real limits on access to history.
+- [ ] Passkey as an unlock method: support across password managers.
+- [ ] A complete round trip: import, encrypted database, backup to a test server, restore on a second device.
