@@ -17,10 +17,6 @@ Merel is in early development. There is no release yet and nothing to install.
 - [Decision register](docs/decision-register.md): every structural technical choice and why it was made.
 - [Design system](docs/design-system.md): visual identity, tokens and components.
 
-## How this project is built
-
-Merel is developed by a single maintainer with the help of AI coding assistants. Every architectural, product and security decision is made by the maintainer, and every change is reviewed before it is merged. The instructions given to these assistants are part of the repository (`.claude/CLAUDE.md`, `.github/copilot-instructions.md`).
-
 ## Licence
 
 The code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE.md) (`AGPL-3.0-only`).
