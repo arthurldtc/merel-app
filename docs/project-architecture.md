@@ -123,12 +123,12 @@ The server stays deliberately small: it authenticates, enforces quotas, stores e
 `design/tokens.json` is the single source of visual truth: no color, size or duration is written anywhere else in the code.
 
 1. A design change is made only in `tokens.json`.
-2. The generator produces the token values for Compose (colors, dimensions in dp, type sizes in sp, durations, easings, radii, shape parameters). CSS output for `web/` and the iOS export are added only when those targets exist.
+2. `./gradlew generateDesignTokens` produces the token values for Compose (colors, dimensions in dp, type sizes in sp, durations, easings, radii, shape parameters) in `design/generated/compose/`. CSS output for `web/` and the iOS export are added only when those targets exist.
 3. Generated files are committed but never edited by hand.
-4. Continuous integration regenerates everything and fails if the result differs from what is committed: the interface can never drift from the design system.
+4. `./gradlew check`, and therefore continuous integration, regenerates everything in memory and fails if the result differs from what is committed: the interface can never drift from the design system.
 5. A static analysis rule flags any color or dimension hardcoded in a screen.
 
-**Fonts:** system font for the interface; Atkinson Hyperlegible embedded for figures and titles.
+**Fonts:** system font for the interface; Atkinson Hyperlegible Next embedded for figures and titles (`android/src/main/assets/fonts/`, with its licence).
 
 ## Quality, continuous integration and reproducible builds
 

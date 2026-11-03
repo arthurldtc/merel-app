@@ -10,7 +10,7 @@ Interface copy exists in French and English; examples are given in both.
 
 - **Reassure without alarming.** The register is that of a good family doctor: calm, warm, precise. Never that of an antivirus.
 - **Privacy is visible.** Every screen showing data carries the "Stored on your phone" indicator (PrivacyIndicator component). No padlock, shield or key.
-- **Native first.** Interface text uses the system font; the identity comes from the colors, the pebbles and the figures in Atkinson Hyperlegible.
+- **Native first.** Interface text uses the system font; the identity comes from the colors, the pebbles and the figures in Atkinson Hyperlegible Next.
 - **Wellbeing, not diagnosis.** No wording or visual suggests a medical diagnosis.
 
 ## Content and tone
@@ -60,7 +60,7 @@ Every topic belongs to a group and takes its color. Five groups at most: a new t
 ## Typography
 
 - **Interface: the system font.** Roboto on Android, SF Pro on iOS, `system-ui` on the web (`ui` family). It follows the system text size and bold text accessibility settings.
-- **Figures and titles: Atkinson Hyperlegible** (`display` family), designed for readers with low vision, SIL Open Font License. Bundled in the app (TTF files, weights 400 and 700, from Google Fonts); never loaded online.
+- **Figures and titles: Atkinson Hyperlegible Next** (`display` family), designed for readers with low vision, SIL Open Font License. Bundled in the app (TTF files, weights 400 and 700, from Google Fonts, with their `OFL.txt` in `android/src/main/assets/fonts/atkinson-hyperlegible-next/`); never loaded online.
 - Keep `display` for the `metric-xl`, `metric-lg`, `metric-md`, `title-screen`, `headline` and `title` styles. Everything else (lists, buttons, settings, paragraphs) uses `ui`.
 - A value and its unit: the value in a `metric-*` style, the unit in `body` next to it (`61` then `bpm`).
 - Uppercase overlines use `overline`; never uppercase a sentence.

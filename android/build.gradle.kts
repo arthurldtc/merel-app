@@ -22,6 +22,11 @@ android {
     buildFeatures {
         compose = true
     }
+    sourceSets {
+        named("main") {
+            kotlin.directories += "../design/generated/compose"
+        }
+    }
     flavorDimensions += "distribution"
     productFlavors {
         create("play") { dimension = "distribution" }
@@ -35,6 +40,23 @@ kotlin {
         allWarningsAsErrors.set(true)
     }
 }
+
+val designTokens = rootProject.layout.projectDirectory.file("design/tokens.json")
+val generatedDesignTokens = rootProject.layout.projectDirectory.dir("design/generated/compose")
+
+tasks.register<GenerateDesignTokens>("generateDesignTokens") {
+    description = "Regenerates the Compose token values from design/tokens.json."
+    tokensFile.set(designTokens)
+    outputDirectory.set(generatedDesignTokens)
+}
+
+val checkDesignTokens = tasks.register<CheckDesignTokens>("checkDesignTokens") {
+    description = "Fails if the generated token values differ from design/tokens.json."
+    tokensFile.set(designTokens)
+    generatedDirectory.set(generatedDesignTokens)
+}
+
+tasks.named("check") { dependsOn(checkDesignTokens) }
 
 androidComponents {
     onVariants { variant ->
