@@ -15,7 +15,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-/** Writes the Compose token values generated from `design/tokens.json`. */
+/** Writes every file generated from `design/tokens.json`, and removes generated files it no longer produces. */
 abstract class GenerateDesignTokens : DefaultTask() {
 
     @get:InputFile
@@ -27,12 +27,14 @@ abstract class GenerateDesignTokens : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val expected = ComposeTokenRenderer.render(tokensFile.get().asFile)
-        val packageDirectory = outputDirectory.get().asFile.resolve(ComposeTokenRenderer.PACKAGE_PATH)
-        packageDirectory.mkdirs()
-        packageDirectory.listFiles { file -> file.extension == "kt" && file.name !in expected }
-            ?.forEach { it.delete() }
-        expected.forEach { (name, content) -> packageDirectory.resolve(name).writeText(content) }
+        val expected = DesignTokenRenderer.render(tokensFile.get().asFile)
+        val root = outputDirectory.get().asFile
+        root.relativeFiles().filterKeys { it !in expected }.values.forEach { it.delete() }
+        expected.forEach { (path, content) ->
+            val file = root.resolve(path)
+            file.parentFile.mkdirs()
+            file.writeText(content)
+        }
     }
 }
 
@@ -49,11 +51,8 @@ abstract class CheckDesignTokens : DefaultTask() {
 
     @TaskAction
     fun check() {
-        val expected = ComposeTokenRenderer.render(tokensFile.get().asFile)
-        val packageDirectory = generatedDirectory.get().asFile.resolve(ComposeTokenRenderer.PACKAGE_PATH)
-        val actual = packageDirectory.listFiles { file -> file.extension == "kt" }
-            ?.associate { it.name to it.readText() }
-            .orEmpty()
+        val expected = DesignTokenRenderer.render(tokensFile.get().asFile)
+        val actual = generatedDirectory.get().asFile.relativeFiles().mapValues { it.value.readText() }
         val problems = (expected.keys + actual.keys).sorted().mapNotNull { name ->
             when {
                 name !in actual -> "$name is missing"
@@ -72,13 +71,24 @@ abstract class CheckDesignTokens : DefaultTask() {
     }
 }
 
+/** Every file under this directory, keyed by its path relative to it, with `/` separators. */
+private fun File.relativeFiles(): Map<String, File> =
+    walkTopDown().filter { it.isFile }.associateBy { it.relativeTo(this).invariantSeparatorsPath }
+
 /**
- * Turns `tokens.json` into Kotlin sources for Compose. Every value it does not recognise
- * stops the build, so a token can never be silently dropped or approximated.
+ * Turns `tokens.json` into Kotlin sources for Compose and into the few Android resources the
+ * window theme needs before Compose draws. Every value it does not recognise stops the build,
+ * so a token can never be silently dropped or approximated.
  */
-internal object ComposeTokenRenderer {
-    const val PACKAGE_PATH = "eu/merel/ui/theme"
+internal object DesignTokenRenderer {
+    private const val COMPOSE_DIRECTORY = "compose/eu/merel/ui/theme"
     private const val PACKAGE = "eu.merel.ui.theme"
+
+    /** Colors the window theme shows before the first frame, so launch never flashes another color. */
+    private val WINDOW_COLORS = listOf("bg")
+
+    /** Android resource directory for each theme of tokens.json. */
+    private val RESOURCE_DIRECTORIES = mapOf("light" to "values", "dark" to "values-night")
     private const val OPAQUE_ALPHA = 0xFF
     private const val CORNER_COUNT = 4
     private const val PERCENT = 100
@@ -97,14 +107,35 @@ internal object ComposeTokenRenderer {
 
     fun render(tokensFile: File): Map<String, String> {
         val root = JsonSlurper().parse(tokensFile).asMap("tokens.json")
-        return mapOf(
+        val compose = mapOf(
             "MerelColors.kt" to renderColors(root.map("color")),
             "MerelDimens.kt" to renderDimens(root),
             "MerelTypography.kt" to renderTypography(root.map("type")),
             "MerelMotion.kt" to renderMotion(root),
             "MerelOpacity.kt" to renderOpacity(root.map("opacity")),
             "MerelPebbles.kt" to renderPebbles(root.map("shape")),
-        )
+        ).mapKeys { "$COMPOSE_DIRECTORY/${it.key}" }
+        return compose + renderWindowColors(root.map("color"))
+    }
+
+    private fun renderWindowColors(color: Map<*, *>): Map<String, String> {
+        val values = color.list("tokens").map { it.asMap("color token") }.associate { it.string("name") to it.map("value") }
+        return color.list("themes").map { it.asMap("theme").string("id") }.associate { theme ->
+            val directory = RESOURCE_DIRECTORIES[theme] ?: fail("no Android resource directory for theme $theme")
+            val colors = WINDOW_COLORS.joinToString("\n") { name ->
+                "    <color name=\"merel_${name.replace('-', '_')}\">" +
+                    "${androidColor(resolveColor(name, theme, values, emptySet()))}</color>"
+            }
+            "android-res/$directory/merel_window_colors.xml" to
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+                "<!-- Generated from design/tokens.json by ./gradlew generateDesignTokens. Do not edit. -->\n" +
+                "<resources>\n$colors\n</resources>\n"
+        }
+    }
+
+    private fun androidColor(value: String): String {
+        HEX_COLOR.matchEntire(value)?.let { return "#${it.groupValues[1].uppercase()}" }
+        fail("unsupported window color value \"$value\"")
     }
 
     private fun renderColors(color: Map<*, *>): String {

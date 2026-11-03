@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design/tokens.json by ./gradlew generateDesignTokens. Do not edit. -->
+<resources>
+    <color name="merel_bg">#111814</color>
+</resources>

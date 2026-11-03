@@ -25,13 +25,18 @@ android {
     sourceSets {
         named("main") {
             kotlin.directories += "../design/generated/compose"
+            res.directories += "../design/generated/android-res"
         }
     }
     flavorDimensions += "distribution"
     productFlavors {
         create("play") { dimension = "distribution" }
         create("fdroid") { dimension = "distribution" }
-        create("offline") { dimension = "distribution" }
+        // A separate app on F-Droid, installable next to the fdroid flavor.
+        create("offline") {
+            dimension = "distribution"
+            applicationIdSuffix = ".offline"
+        }
     }
 }
 
@@ -42,10 +47,10 @@ kotlin {
 }
 
 val designTokens = rootProject.layout.projectDirectory.file("design/tokens.json")
-val generatedDesignTokens = rootProject.layout.projectDirectory.dir("design/generated/compose")
+val generatedDesignTokens = rootProject.layout.projectDirectory.dir("design/generated")
 
 tasks.register<GenerateDesignTokens>("generateDesignTokens") {
-    description = "Regenerates the Compose token values from design/tokens.json."
+    description = "Regenerates the Compose token values and window colors from design/tokens.json."
     tokensFile.set(designTokens)
     outputDirectory.set(generatedDesignTokens)
 }
