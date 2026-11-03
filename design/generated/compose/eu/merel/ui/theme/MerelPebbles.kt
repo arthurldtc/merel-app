@@ -23,7 +23,10 @@ internal data class PebbleRadii(
 
 /** Pebble shape tokens. */
 internal object MerelPebbles {
-    /** Pebble shape of topic markers (CSS border-radius). In Compose: GenericShape built from these percentages (MerelShapes.Pebble). */
+    /**
+     * Pebble shape of topic markers (CSS border-radius). In Compose: GenericShape built from these
+     * percentages (MerelShapes.Pebble).
+     */
     val pebbleA: PebbleRadii = PebbleRadii(
         topLeftX = 0.56f,
         topLeftY = 0.58f,

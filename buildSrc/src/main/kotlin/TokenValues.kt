@@ -60,12 +60,12 @@ internal object TokenValues {
             ?.let { "\n        letterSpacing = ${number(EM, it)}.em," }
             .orEmpty()
         return """
-            |    ${identifier(style.string("name"))} = TextStyle(
+            |    val ${identifier(style.string("name"))}: TextStyle = TextStyle(
             |        fontFamily = ${identifier(family)},
-            |        fontWeight = FontWeight(${style.int("fontWeight")}),
+            |        fontWeight = FontWeight.W${style.int("fontWeight")},
             |        fontSize = ${pixels(style.string("fontSize"))}.sp,
             |        lineHeight = ${pixels(style.string("lineHeight"))}.sp,$letterSpacing
-            |    ),
+            |    )
         """.trimMargin()
     }
 

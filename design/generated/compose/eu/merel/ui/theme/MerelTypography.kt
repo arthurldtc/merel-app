@@ -10,124 +10,119 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-/** Every text style of the design system. Sizes are in sp so they follow the user's text size. */
+/** Every text style of the design system, in sp so they follow the user's text size. */
 @Immutable
-internal data class MerelTypography(
+internal class MerelTypography(display: FontFamily, ui: FontFamily) {
     /** Main figure of a hero card (today's steps). */
-    val metricXl: TextStyle,
-    /** Average at the top of a topic screen. */
-    val metricLg: TextStyle,
-    /** Value of a topic card on today's dashboard. */
-    val metricMd: TextStyle,
-    /** Top-level screen title (Today). */
-    val titleScreen: TextStyle,
-    /** Question or title of a flow screen (onboarding, backup). */
-    val headline: TextStyle,
-    /** Second-level screen title, topic header. */
-    val title: TextStyle,
-    /** Welcome sentence and flow text. */
-    val bodyLg: TextStyle,
-    /** Running text. */
-    val body: TextStyle,
-    /** Option descriptions, help under a field. */
-    val bodySm: TextStyle,
-    /** Button labels. */
-    val button: TextStyle,
-    /** Topic name in a card, option title. */
-    val label: TextStyle,
-    /** Navigation bar labels, chips. */
-    val labelSm: TextStyle,
-    /** Legends, dates, chart axes. */
-    val caption: TextStyle,
-    /** Uppercase overline (group name above a value). */
-    val overline: TextStyle,
-)
-
-/** Builds the text styles from the font families named in tokens.json. */
-internal fun merelTypography(display: FontFamily, ui: FontFamily): MerelTypography = MerelTypography(
-    metricXl = TextStyle(
+    val metricXl: TextStyle = TextStyle(
         fontFamily = display,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 56.sp,
         lineHeight = 60.sp,
-    ),
-    metricLg = TextStyle(
+    )
+
+    /** Average at the top of a topic screen. */
+    val metricLg: TextStyle = TextStyle(
         fontFamily = display,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 48.sp,
         lineHeight = 52.sp,
-    ),
-    metricMd = TextStyle(
+    )
+
+    /** Value of a topic card on today's dashboard. */
+    val metricMd: TextStyle = TextStyle(
         fontFamily = display,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 30.sp,
         lineHeight = 36.sp,
-    ),
-    titleScreen = TextStyle(
+    )
+
+    /** Top-level screen title (Today). */
+    val titleScreen: TextStyle = TextStyle(
         fontFamily = display,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 32.sp,
         lineHeight = 40.sp,
-    ),
-    headline = TextStyle(
+    )
+
+    /** Question or title of a flow screen (onboarding, backup). */
+    val headline: TextStyle = TextStyle(
         fontFamily = display,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 28.sp,
         lineHeight = 34.sp,
-    ),
-    title = TextStyle(
+    )
+
+    /** Second-level screen title, topic header. */
+    val title: TextStyle = TextStyle(
         fontFamily = display,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 22.sp,
         lineHeight = 28.sp,
-    ),
-    bodyLg = TextStyle(
+    )
+
+    /** Welcome sentence and flow text. */
+    val bodyLg: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(400),
+        fontWeight = FontWeight.W400,
         fontSize = 18.sp,
         lineHeight = 26.sp,
-    ),
-    body = TextStyle(
+    )
+
+    /** Running text. */
+    val body: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(400),
+        fontWeight = FontWeight.W400,
         fontSize = 16.sp,
         lineHeight = 24.sp,
-    ),
-    bodySm = TextStyle(
+    )
+
+    /** Option descriptions, help under a field. */
+    val bodySm: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(400),
+        fontWeight = FontWeight.W400,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-    ),
-    button = TextStyle(
+    )
+
+    /** Button labels. */
+    val button: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(600),
+        fontWeight = FontWeight.W600,
         fontSize = 16.sp,
         lineHeight = 24.sp,
-    ),
-    label = TextStyle(
+    )
+
+    /** Topic name in a card, option title. */
+    val label: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(600),
+        fontWeight = FontWeight.W600,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-    ),
-    labelSm = TextStyle(
+    )
+
+    /** Navigation bar labels, chips. */
+    val labelSm: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(600),
+        fontWeight = FontWeight.W600,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-    ),
-    caption = TextStyle(
+    )
+
+    /** Legends, dates, chart axes. */
+    val caption: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(400),
+        fontWeight = FontWeight.W400,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-    ),
-    overline = TextStyle(
+    )
+
+    /** Uppercase overline (group name above a value). */
+    val overline: TextStyle = TextStyle(
         fontFamily = ui,
-        fontWeight = FontWeight(700),
+        fontWeight = FontWeight.W700,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.06.em,
-    ),
-)
+    )
+}

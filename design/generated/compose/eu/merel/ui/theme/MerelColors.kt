@@ -49,13 +49,19 @@ internal data class MerelColors(
     val logoStart: Color,
     /** Logo gradient end (bottom right). */
     val logoEnd: Color,
-    /** Movement group (steps, activities, workouts, distance): pebbles, bars and chart lines. At least 4:1 on bg and surface. */
+    /**
+     * Movement group (steps, activities, workouts, distance): pebbles, bars and chart lines. At least 4:1
+     * on bg and surface.
+     */
     val movement: Color,
     /** Movement group: card and topic header background. Text in ink. */
     val movementTint: Color,
     /** Movement group: group name and colored labels on movement-tint, surface and bg (at least 5:1). */
     val movementText: Color,
-    /** Heart group (resting heart rate, variability, breathing): pebbles, bars and chart lines. At least 4:1 on bg and surface. */
+    /**
+     * Heart group (resting heart rate, variability, breathing): pebbles, bars and chart lines. At least
+     * 4:1 on bg and surface.
+     */
     val heart: Color,
     /** Heart group: card and topic header background. Text in ink. */
     val heartTint: Color,
@@ -73,13 +79,19 @@ internal data class MerelColors(
     val nutritionTint: Color,
     /** Nutrition group: group name and colored labels on nutrition-tint, surface and bg (at least 5:1). */
     val nutritionText: Color,
-    /** Body group (weight, measurements, temperature, cycle): pebbles, bars and chart lines. At least 4:1 on bg and surface. */
+    /**
+     * Body group (weight, measurements, temperature, cycle): pebbles, bars and chart lines. At least 4:1
+     * on bg and surface.
+     */
     val body: Color,
     /** Body group: card and topic header background. Text in ink. */
     val bodyTint: Color,
     /** Body group: group name and colored labels on body-tint, surface and bg (at least 5:1). */
     val bodyText: Color,
-    /** Text and icons of the hero card, on a group *-text color (at least 6.5:1 for all five groups, in both themes). */
+    /**
+     * Text and icons of the hero card, on a group *-text color (at least 6.5:1 for all five groups, in
+     * both themes).
+     */
     val onGroup: Color,
 )
 
@@ -121,7 +133,6 @@ internal val LightMerelColors: MerelColors = MerelColors(
     bodyText = Color(0xFF2C5670),
     onGroup = Color(0xFFFFFFFF),
 )
-
 
 internal val DarkMerelColors: MerelColors = MerelColors(
     bg = Color(0xFF111814),

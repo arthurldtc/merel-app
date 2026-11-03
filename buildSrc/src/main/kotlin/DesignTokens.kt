@@ -84,6 +84,7 @@ internal object DesignTokenRenderer {
     private const val COMPOSE_DIRECTORY = "compose/eu/merel/ui/theme"
     private const val PACKAGE = "eu.merel.ui.theme"
     private const val INDENT = "    "
+    private const val MAX_LINE_LENGTH = 120
     private const val GENERATED_NOTICE =
         "Generated from design/tokens.json by ./gradlew generateDesignTokens. Do not edit."
 
@@ -94,6 +95,7 @@ internal object DesignTokenRenderer {
     private val RESOURCE_DIRECTORIES = mapOf("light" to "values", "dark" to "values-night")
 
     private val REFERENCE = Regex("""\{([a-z0-9-]+)}""")
+    private val KDOC_LINE = Regex(""".{1,100}(?=\s|$)""")
 
     fun render(tokensFile: File): Map<String, String> {
         val root = JsonSlurper().parse(tokensFile).asMap("tokens.json")
@@ -128,7 +130,7 @@ internal object DesignTokenRenderer {
         val fields = tokens.joinToString("\n") { token ->
             "${kdoc(token.string("usage"))}${INDENT}val ${TokenValues.identifier(token.string("name"))}: Color,"
         }
-        val instances = color.objects("themes").map { it.string("id") }.joinToString("\n") { theme ->
+        val instances = color.objects("themes").map { it.string("id") }.joinToString("") { theme ->
             val arguments = tokens.joinToString("\n") { token ->
                 val name = token.string("name")
                 val value = TokenValues.colorLiteral(resolveColor(name, theme, values, emptySet()))
@@ -168,12 +170,8 @@ internal object DesignTokenRenderer {
         val styles = type.objects("groups").flatMap { group ->
             val family = group.string("family")
             if (family !in families) fail("unknown font family $family")
-            group.objects("styles").map { it to family }
+            group.objects("styles").map { kdoc(it.string("usage")) + TokenValues.textStyle(it, family) }
         }
-        val fields = styles.joinToString("\n") { (style, _) ->
-            "${kdoc(style.string("usage"))}${INDENT}val ${TokenValues.identifier(style.string("name"))}: TextStyle,"
-        }
-        val arguments = styles.joinToString("\n") { (style, family) -> TokenValues.textStyle(style, family) }
         val parameters = families.joinToString(", ") { "${TokenValues.identifier(it)}: FontFamily" }
         return file(
             imports = listOf(
@@ -184,18 +182,15 @@ internal object DesignTokenRenderer {
                 "androidx.compose.ui.unit.em",
                 "androidx.compose.ui.unit.sp",
             ),
-            body = "/** Every text style of the design system. " +
-                "Sizes are in sp so they follow the user's text size. */\n" +
-                "@Immutable\ninternal data class MerelTypography(\n$fields\n)\n\n" +
-                "/** Builds the text styles from the font families named in tokens.json. */\n" +
-                "internal fun merelTypography($parameters): MerelTypography = MerelTypography(\n$arguments\n)\n",
+            body = "/** Every text style of the design system, in sp so they follow the user's text size. */\n" +
+                "@Immutable\ninternal class MerelTypography($parameters) {\n${styles.joinToString("\n\n")}\n}\n",
         )
     }
 
     private fun renderMotion(root: Map<*, *>): String {
         val durations = root.map("duration").objects("tokens").map { token ->
-            val name = TokenValues.identifier(token.string("name"))
-            "${kdoc(token.string("usage") + " In milliseconds.")}${INDENT}val $name: Int = " +
+            val name = token.string("name").replace('-', '_').uppercase()
+            "${kdoc(token.string("usage") + " In milliseconds.")}${INDENT}const val $name: Int = " +
                 TokenValues.milliseconds(token.string("value"))
         }
         val easings = root.map("easing").objects("tokens").map { token ->
@@ -214,9 +209,9 @@ internal object DesignTokenRenderer {
 
     private fun renderOpacity(opacity: Map<*, *>): String {
         val fields = opacity.objects("tokens").joinToString("\n\n") { token ->
-            val name = TokenValues.identifier(token.string("name"))
+            val name = token.string("name").replace('-', '_').uppercase()
             val value = TokenValues.floatLiteral(token.string("value"))
-            "${kdoc(token.string("usage"))}${INDENT}val $name: Float = $value"
+            "${kdoc(token.string("usage"))}${INDENT}const val $name: Float = $value"
         }
         return file(
             imports = emptyList(),
@@ -250,5 +245,10 @@ internal object DesignTokenRenderer {
         append(body)
     }
 
-    private fun kdoc(text: String): String = "$INDENT/** ${text.replace("*/", "* /")} */\n"
+    private fun kdoc(text: String): String {
+        val singleLine = "$INDENT/** ${text.replace("*/", "* /")} */\n"
+        if (singleLine.length <= MAX_LINE_LENGTH) return singleLine
+        val lines = KDOC_LINE.findAll(text).joinToString("") { "$INDENT * ${it.value.trim()}\n" }
+        return "$INDENT/**\n$lines$INDENT */\n"
+    }
 }

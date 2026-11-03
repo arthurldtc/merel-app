@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // Static analysis and formatting with detekt and its ktlint rules, configured in
-// config/detekt/detekt.yml on top of detekt's defaults. Part of `check`. Generated code
-// (design/generated/) is analysed so types resolve, but its findings are excluded in the config.
+// config/detekt/detekt.yml on top of detekt's defaults. Part of `check`.
 
 import dev.detekt.gradle.Detekt
 

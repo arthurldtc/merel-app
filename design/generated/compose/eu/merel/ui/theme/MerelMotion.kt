@@ -9,13 +9,13 @@ import androidx.compose.animation.core.Easing
 /** Durations and easing curves of the design system. */
 internal object MerelMotion {
     /** State change of a control (press, switch). In milliseconds. */
-    val durationShort: Int = 150
+    const val DURATION_SHORT: Int = 150
 
     /** Card appearance, chart period change. In milliseconds. */
-    val durationMedium: Int = 250
+    const val DURATION_MEDIUM: Int = 250
 
     /** Screen transition, sheet opening. In milliseconds. */
-    val durationLong: Int = 400
+    const val DURATION_LONG: Int = 400
 
     /** On-screen movement. */
     val easingStandard: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)

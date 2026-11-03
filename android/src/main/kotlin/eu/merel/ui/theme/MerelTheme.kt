@@ -36,7 +36,7 @@ internal fun MerelTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Co
     val colors = if (darkTheme) DarkMerelColors else LightMerelColors
     val assets = LocalContext.current.assets
     val typography = remember(assets) {
-        merelTypography(
+        MerelTypography(
             display = FontFamily(
                 Font("$DISPLAY_FONT_DIRECTORY/AtkinsonHyperlegibleNext-Regular.ttf", assets, FontWeight.Normal),
                 Font("$DISPLAY_FONT_DIRECTORY/AtkinsonHyperlegibleNext-Bold.ttf", assets, FontWeight.Bold),
