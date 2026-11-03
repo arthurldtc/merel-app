@@ -150,13 +150,23 @@ Every change goes through the same automated checks before it is merged. Enginee
 **How the checks are enforced:** `./gradlew check` runs all of them, locally and in CI.
 
 - **Compiler:** every Kotlin warning is an error; explicit API mode in `core`.
-- **Static analysis and formatting:** detekt with its ktlint rules (decision D13), configured in `config/detekt/detekt.yml`. It runs with type resolution on library code and on the app's debug variants, and analyses the build logic in `buildSrc`. It enforces the licence header, no `!!`, no `TODO`, no magic numbers, no `GlobalScope` or `runBlocking`, no `lateinit`, and no logging API at all (`println`, `android.util.Log`, `java.util.logging`), so health data cannot reach a log. Generated code is analysed for type resolution but its findings are not reported.
+- **Static analysis and formatting:** detekt with its ktlint rules (decision D13), configured in `config/detekt/detekt.yml`. It runs with type resolution on library code and on the app's debug variants, and analyses the build logic in `buildSrc`. It enforces the licence header, no `!!`, no `TODO`, no magic numbers, no `GlobalScope` or `runBlocking`, no `lateinit`, and no logging API at all (`println`, `android.util.Log`, `java.util.logging`), so health data cannot reach a log. Generated code follows the same rules.
 - **Android Lint:** every warning is an error, in the app and in the core modules.
 - **Manifest privacy:** every variant's merged manifest keeps app data out of system backup and device transfer, and the `offline` variant has no internet permission.
 - **Dependency verification:** `gradle/verification-metadata.xml` holds the SHA-256 of every artifact the build downloads, plugins included; any other file stops the build.
 - **Gradle deprecations:** they fail the build (`org.gradle.warning.mode=fail`). This may only be relaxed temporarily, when a deprecation inside the Android Gradle plugin or Kotlin blocks an upgrade, with the reason in the commit and an issue to restore it.
 
 **Where checks run:** GitHub Actions (`.github/workflows/ci.yml`) runs `./gradlew check` on every pull request and every push to `main`, with every action pinned to a commit; the emulator tests run before each release; F-Droid rebuilds every published release itself. Dependabot proposes updates to the actions and the Gradle dependencies as pull requests; a Gradle update also needs its new checksums verified and committed. No dedicated CI server as long as this is enough.
+
+**Handling a Dependabot pull request:**
+
+- GitHub Actions update: check that the new commit SHA is the one of the announced release tag, then review as usual.
+- Gradle update: its CI run fails until the checksums are updated. On the Dependabot branch:
+  1. Read the release notes of the update.
+  2. Run `./gradlew --write-verification-metadata sha256 check assemble`.
+  3. Read the diff of `gradle/verification-metadata.xml`: only the updated library and its new dependencies may change. A changed checksum for a version already listed means the file differs from the one verified before: stop and investigate.
+  4. If the Android Gradle plugin changed, add the `aapt2` checksums for the other systems by hand: Gradle only records the artifact of the current system. Download them from Google's Maven repository and compare their SHA-1 with the published one.
+  5. Commit the file on the branch and let CI run.
 
 **Build JDK:** JDK 25, JetBrains Runtime (the one bundled with Android Studio), on every machine. It is pinned in `gradle/gradle-daemon-jvm.properties`, which Gradle and Android Studio both enforce, and continuous integration installs the same major version and vendor. Different JDKs locally and in CI would undermine reproducible builds.
 
