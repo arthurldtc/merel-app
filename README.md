@@ -19,6 +19,6 @@ Merel is in early development. There is no release yet and nothing to install.
 
 ## Licence
 
-The code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE.md) (`AGPL-3.0-only`).
+The code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (`AGPL-3.0-only`).
 
 The Merel name and logo are not covered by this licence: see [TRADEMARKS.md](TRADEMARKS.md).

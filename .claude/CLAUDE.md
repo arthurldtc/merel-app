@@ -43,6 +43,7 @@ Read before any work:
 - Prefer the standard library and the platform over a dependency.
 - Delete dead code; never comment it out.
 - If a change grows beyond what the task needs, stop and say so.
+- Every lot ends with the number of lines of code per module and one line on what could be removed.
 
 ---
 

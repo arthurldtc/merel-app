@@ -123,7 +123,7 @@ The server stays deliberately small: it authenticates, enforces quotas, stores e
 `design/tokens.json` is the single source of visual truth: no color, size or duration is written anywhere else in the code.
 
 1. A design change is made only in `tokens.json`.
-2. `./gradlew generateDesignTokens` produces the token values for Compose (colors, dimensions in dp, type sizes in sp, durations, easings, radii, shape parameters) in `design/generated/compose/`. CSS output for `web/` and the iOS export are added only when those targets exist.
+2. `./gradlew generateDesignTokens` produces the token values for Compose (colors, dimensions in dp, type sizes in sp, durations, easings, radii, shape parameters) in `design/generated/compose/`, and the `bg` color as Android resources in `design/generated/android-res/` for the window theme, so launch never flashes another color. CSS output for `web/` and the iOS export are added only when those targets exist.
 3. Generated files are committed but never edited by hand.
 4. `./gradlew check`, and therefore continuous integration, regenerates everything in memory and fails if the result differs from what is committed: the interface can never drift from the design system.
 5. A static analysis rule flags any color or dimension hardcoded in a screen.
@@ -148,12 +148,22 @@ Every change goes through the same automated checks before it is merged. Enginee
 
 **Where checks run:** GitHub Actions builds and runs the tests on every change, and the emulator tests before each release; F-Droid rebuilds every published release itself. No dedicated CI server as long as this is enough.
 
+**Build JDK:** JDK 25, JetBrains Runtime (the one bundled with Android Studio), on every machine. It is pinned in `gradle/gradle-daemon-jvm.properties`, which Gradle and Android Studio both enforce, and continuous integration installs the same major version and vendor. Different JDKs locally and in CI would undermine reproducible builds.
+
+**Device test checklist, before version 1:**
+
+- [ ] Android 16 QPR2 and higher: no app data leaves through cross-platform transfer to iOS.
+
+**Release checklist:**
+
+- [ ] Install the Android NDK at a pinned version, so release builds strip native libraries instead of packaging them as they are.
+
 **Working rules:** no merge without review; any change to `core/security` or `core/backup` requires a dedicated, careful review and updates the threat model document when needed.
 
 ## Conventions
 
 - **Package naming:** `eu.merel.*`, consistent with `eu.merel.ui.theme` already used by the design system. Application ID: `eu.merel.health`.
-- **Licence:** AGPL 3.0 for the whole repository. Every Kotlin and Gradle file starts with the SPDX header `AGPL-3.0-only`, checked by static analysis; the `LICENSE.md` file at the root covers every other file. The Merel name and logo are not covered by the licence and remain protected (see `TRADEMARKS.md`).
+- **Licence:** AGPL 3.0 for the whole repository. Every Kotlin and Gradle file starts with the SPDX header `AGPL-3.0-only`, checked by static analysis; the `LICENSE` file at the root covers every other file. The Merel name and logo are not covered by the licence and remain protected (see `TRADEMARKS.md`).
 - **Versions:** semantic versioning; the backup format carries its own version, independent of the app version.
 - **Commit messages:** Conventional Commits (type, scope, description), which allows generating release notes.
 - **Architecture decisions:** each structural choice is recorded in `docs/decision-register.md`, with the options compared and the reasons.

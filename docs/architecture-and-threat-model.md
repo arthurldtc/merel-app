@@ -155,7 +155,7 @@ The server is deliberately minimal: it authenticates, stores encrypted blocks an
 - TLS 1.3 on top of end-to-end encryption.
 - Pinning of the server's public keys, with backup keys so that a certificate renewal never locks users out.
 - The internet permission is used only by backup; without backup enabled, the app makes no request at all.
-- An `offline` build without the internet permission is planned for F-Droid, for users who want a guarantee enforced by the operating system itself.
+- An `offline` build without the internet permission is planned for F-Droid, for users who want a guarantee enforced by the operating system itself. It is a separate app (`eu.merel.health.offline`): moving to or from another variant goes through the app's export then import, never through a direct migration between the apps.
 
 **Metadata minimisation:**
 

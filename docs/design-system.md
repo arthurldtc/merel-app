@@ -60,7 +60,7 @@ Every topic belongs to a group and takes its color. Five groups at most: a new t
 ## Typography
 
 - **Interface: the system font.** Roboto on Android, SF Pro on iOS, `system-ui` on the web (`ui` family). It follows the system text size and bold text accessibility settings.
-- **Figures and titles: Atkinson Hyperlegible Next** (`display` family), designed for readers with low vision, SIL Open Font License. Bundled in the app (TTF files, weights 400 and 700, from Google Fonts, with their `OFL.txt` in `android/src/main/assets/fonts/atkinson-hyperlegible-next/`); never loaded online.
+- **Figures and titles: Atkinson Hyperlegible Next** (`display` family), designed for readers with low vision, SIL Open Font License. Bundled in the app (weights 400 and 700, from Google Fonts, with the licence file next to the fonts); never loaded online.
 - Keep `display` for the `metric-xl`, `metric-lg`, `metric-md`, `title-screen`, `headline` and `title` styles. Everything else (lists, buttons, settings, paragraphs) uses `ui`.
 - A value and its unit: the value in a `metric-*` style, the unit in `body` next to it (`61` then `bpm`).
 - Uppercase overlines use `overline`; never uppercase a sentence.
@@ -95,7 +95,7 @@ Every topic belongs to a group and takes its color. Five groups at most: a new t
 
 - **The pebble is the signature.** A small pebble (`size-pebble`, shape `pebble-a`) precedes every topic name, in the group color.
 - Cards have generous corners: `radius-xl` (28); hero card and charts `radius-2xl` (32).
-- **The hero card has one cut corner**: three corners in `radius-2xl`, the bottom-left corner in `radius-sm`. It is the only card that has it, one per screen.
+- **The hero card has one cut corner**: three corners in `radius-2xl`, the bottom-start corner in `radius-sm` (bottom left in left-to-right languages, mirrored in right-to-left ones). It is the only card that has it, one per screen.
 - Pill buttons (`radius-full`). Chips and navigation indicator in `radius-md`.
 - The `pebble-a`, `pebble-b` and `pebble-c` shapes are CSS `border-radius` values. In Compose, `MerelShapes.Pebble` is a `GenericShape` built from the percentages of these tokens.
 
@@ -132,7 +132,35 @@ Layers are told apart by color (`bg` → `surface` → `surface-2`), not by shad
 
 ## Platforms
 
-**Android (Jetpack Compose, Material 3).** Mapping to `ColorScheme`: `primary` → `primary`, `on-primary` → `onPrimary`, `primary-tint` → `primaryContainer` (text `ink` → `onPrimaryContainer`), `bg` → `background` and `surface`, `surface` → `surfaceContainerLow`, `surface-2` → `surfaceContainerHigh`, `surface-nav` → `surfaceContainer`, `ink` → `onSurface`, `ink-muted` → `onSurfaceVariant`, `outline` → `outline`, `line` → `outlineVariant`, `error` → `error`. Groups and Merel-specific tokens are exposed through `MerelTheme.colors`. No dynamic colors (Material You): the Merel identity takes precedence.
+**Android (Jetpack Compose, Material 3).** Groups and Merel-specific tokens are exposed through `MerelTheme.colors` and `MerelTheme.typography`. No dynamic colors (Material You): the Merel identity takes precedence. Material 3 roles not listed below keep their Material defaults; a component that needs one maps it explicitly.
+
+| Material 3 `ColorScheme` role | Merel token |
+|---|---|
+| `primary` / `onPrimary` | `primary` / `on-primary` |
+| `primaryContainer` / `onPrimaryContainer` | `primary-tint` / `ink` |
+| `secondaryContainer` / `onSecondaryContainer` | `primary-tint` / `ink` (tonal button) |
+| `background` / `onBackground` | `bg` / `ink` |
+| `surface` / `onSurface` | `bg` / `ink` |
+| `surfaceVariant` / `onSurfaceVariant` | `surface-2` / `ink-muted` |
+| `surfaceContainerLow` | `surface` |
+| `surfaceContainer` | `surface-nav` |
+| `surfaceContainerHigh`, `surfaceContainerHighest` | `surface-2` (`surfaceContainerHighest` is the switch track) |
+| `outline` / `outlineVariant` | `outline` / `line` |
+| `error` / `onError` | `error` / `on-error` |
+| `errorContainer` / `onErrorContainer` | `error-tint` / `ink` |
+| `scrim` | `scrim` |
+
+| Material 3 `Typography` role | Merel style | Used by |
+|---|---|---|
+| `bodyLarge` | `body` | text field input, list item headline |
+| `bodyMedium` | `body-sm` | list item supporting text |
+| `bodySmall` | `caption` | text field help and error |
+| `labelLarge` | `button` | buttons |
+| `labelMedium` | `label-sm` | navigation bar labels |
+
+Material 3 `Shapes`: `extraSmall` to `extraLarge` use `radius-xs`, `radius-sm`, `radius-md`, `radius-lg` and `radius-xl`.
+
+Before Compose draws its first frame, the window theme shows `bg` (generated as an Android color resource), on the Android 12+ launch screen as well.
 
 **iOS (SwiftUI), later.** Same tokens, exported as a color catalog with light and dark variants; SF Pro system font for `ui`.
 
@@ -196,7 +224,7 @@ Card showing a topic's value for the day, in two variants: hero and standard.
 
 **Rules.**
 - Standard: group `*-tint` background, radius `radius-xl`, padding `space-5` (or `space-4` when compact), GroupMarker, value in `metric-md`, unit in `body`, context in `caption` in `ink`.
-- Hero: group `*-text` background, text in `on-group`, value in `metric-xl`, radius `radius-2xl` except the bottom-left corner in `radius-sm` (the cut pebble). One per screen.
+- Hero: group `*-text` background, text in `on-group`, value in `metric-xl`, radius `radius-2xl` except the bottom-start corner in `radius-sm` (the cut pebble). One per screen.
 - The context line compares users to themselves, never to a medical norm.
 - No red or green "trend" arrow: a change is described in words.
 
