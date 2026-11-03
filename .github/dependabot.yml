@@ -1,0 +1,15 @@
+# Proposes updates as pull requests; every update is reviewed before it is merged.
+# A Gradle update also needs gradle/verification-metadata.xml regenerated, so its CI run
+# fails until the new checksums are verified and committed.
+
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly

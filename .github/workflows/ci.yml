@@ -1,0 +1,39 @@
+# Runs ./gradlew check on every change: build, tests, Android Lint, detekt, design token
+# sync, manifest privacy and dependency checksums. Every action is pinned to a commit.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same JDK as gradle/gradle-daemon-jvm.properties: JetBrains Runtime 25.
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: jetbrains
+          java-version: '25'
+
+      # Validates the wrapper JAR checksum. The basic cache provider is open source; no
+      # build scan or dependency graph leaves GitHub.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+
+      - run: ./gradlew check

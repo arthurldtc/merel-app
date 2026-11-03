@@ -37,7 +37,8 @@ merel/
 ├── design/               tokens.json, assets and generated code (Compose, CSS, Swift)
 ├── web/                  Website
 ├── docs/                 Documentation and decision register
-├── buildSrc/             Shared build settings and the core module convention
+├── buildSrc/             Shared build settings, conventions, token generator and build checks
+├── config/               Static analysis configuration (detekt)
 └── gradle/               Gradle wrapper and version catalog (every version pinned)
 ```
 
@@ -126,7 +127,7 @@ The server stays deliberately small: it authenticates, enforces quotas, stores e
 2. `./gradlew generateDesignTokens` produces the token values for Compose (colors, dimensions in dp, type sizes in sp, durations, easings, radii, shape parameters) in `design/generated/compose/`, and the `bg` color as Android resources in `design/generated/android-res/` for the window theme, so launch never flashes another color. CSS output for `web/` and the iOS export are added only when those targets exist.
 3. Generated files are committed but never edited by hand.
 4. `./gradlew check`, and therefore continuous integration, regenerates everything in memory and fails if the result differs from what is committed: the interface can never drift from the design system.
-5. A static analysis rule flags any color or dimension hardcoded in a screen.
+5. A static analysis rule flags any color or dimension hardcoded outside the theme package: importing `Color`, `dp`, `sp` or `em` is only allowed in `eu.merel.ui.theme`.
 
 **Fonts:** system font for the interface; Atkinson Hyperlegible Next embedded for figures and titles (`android/src/main/assets/fonts/`, with its licence).
 
@@ -146,7 +147,16 @@ Every change goes through the same automated checks before it is merged. Enginee
 | Software bill of materials (SBOM) | Published inventory of dependencies | No, published with each release |
 | Health data in logs | No sensitive data in any log output | Yes |
 
-**Where checks run:** GitHub Actions builds and runs the tests on every change, and the emulator tests before each release; F-Droid rebuilds every published release itself. No dedicated CI server as long as this is enough.
+**How the checks are enforced:** `./gradlew check` runs all of them, locally and in CI.
+
+- **Compiler:** every Kotlin warning is an error; explicit API mode in `core`.
+- **Static analysis and formatting:** detekt with its ktlint rules (decision D13), configured in `config/detekt/detekt.yml`. It runs with type resolution on library code and on the app's debug variants, and analyses the build logic in `buildSrc`. It enforces the licence header, no `!!`, no `TODO`, no magic numbers, no `GlobalScope` or `runBlocking`, no `lateinit`, and no logging API at all (`println`, `android.util.Log`, `java.util.logging`), so health data cannot reach a log. Generated code is analysed for type resolution but its findings are not reported.
+- **Android Lint:** every warning is an error, in the app and in the core modules.
+- **Manifest privacy:** every variant's merged manifest keeps app data out of system backup and device transfer, and the `offline` variant has no internet permission.
+- **Dependency verification:** `gradle/verification-metadata.xml` holds the SHA-256 of every artifact the build downloads, plugins included; any other file stops the build.
+- **Gradle deprecations:** they fail the build (`org.gradle.warning.mode=fail`). This may only be relaxed temporarily, when a deprecation inside the Android Gradle plugin or Kotlin blocks an upgrade, with the reason in the commit and an issue to restore it.
+
+**Where checks run:** GitHub Actions (`.github/workflows/ci.yml`) runs `./gradlew check` on every pull request and every push to `main`, with every action pinned to a commit; the emulator tests run before each release; F-Droid rebuilds every published release itself. Dependabot proposes updates to the actions and the Gradle dependencies as pull requests; a Gradle update also needs its new checksums verified and committed. No dedicated CI server as long as this is enough.
 
 **Build JDK:** JDK 25, JetBrains Runtime (the one bundled with Android Studio), on every machine. It is pinned in `gradle/gradle-daemon-jvm.properties`, which Gradle and Android Studio both enforce, and continuous integration installs the same major version and vendor. Different JDKs locally and in CI would undermine reproducible builds.
 
