@@ -5,6 +5,7 @@ import com.android.build.api.artifact.SingleArtifact
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("merel.detekt")
 }
 
 android {
@@ -21,6 +22,9 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    lint {
+        warningsAsErrors = true
     }
     sourceSets {
         named("main") {

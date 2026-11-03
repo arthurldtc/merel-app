@@ -6,6 +6,7 @@
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("com.android.kotlin.multiplatform.library")
+    id("merel.detekt")
 }
 
 kotlin {
@@ -22,5 +23,8 @@ kotlin {
         }
         // Runs commonTest on the development machine's JVM.
         withHostTest {}
+        lint {
+            warningsAsErrors = true
+        }
     }
 }

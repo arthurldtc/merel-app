@@ -22,6 +22,7 @@ This register records the structural technical choices of the project: the conte
 | D10 | Authentication | Password-derived secret, OPAQUE reassessed later | Medium | Decided |
 | D11 | Email address | Optional, recommended | Low | Open |
 | D12 | Authentication secret on the server | SHA-256 hash from the JDK, constant-time comparison | Low | Decided |
+| D13 | Static analysis | detekt 2.0.0-alpha.6 with its ktlint rules, pinned; Android Lint | Low | Decided |
 
 ## D1 Mobile development approach
 
@@ -220,6 +221,25 @@ This register records the structural technical choices of the project: the conte
 **Why not the others:** storing the secret as received turns a database leak into account takeover. A slow hash or an HMAC would bring a cryptographic library or a secret key to manage onto a server designed to hold neither.
 
 **Cost of reversing:** low. The server receives the secret at each sign-in and can store a new form of it then.
+
+## D13 Static analysis
+
+**Context:** the project rules (no `!!`, no `TODO`, no logging, licence header, no hardcoded design values, named constants) must be enforced by tooling, with zero warnings. Kotlin 2.4 is used, and static analysis must understand it.
+
+| Option | Advantages | Drawbacks |
+| --- | --- | --- |
+| detekt 2.0.0-alpha.6 with its ktlint rules | Covers the project rules by configuration alone, formatting included, in one tool; analyses Kotlin 2.4 | Pre-release version |
+| detekt 1.23.8 (latest stable) | Stable | Built with Kotlin 2.0.21: Kotlin 2.4 is outside its supported range |
+| ktlint and Android Lint only | Stable tools | Formatting only: no rule for `!!`, magic numbers, forbidden calls or the licence header |
+| Custom rules | Exactly what we need | Code to write and maintain |
+
+**Decision: detekt 2.0.0-alpha.6 with its ktlint rules, pinned exactly, alongside Android Lint.** A pre-release is acceptable here because detekt is a build tool only: it reads the source code and is never shipped in the app or the server, so a defect can at worst produce a wrong finding or a failed build, never affect users or their data. Its checksums are verified like every other dependency.
+
+**Why not the others:** detekt 1.23.8 does not support the Kotlin version in use. ktlint alone would leave most project rules unenforced. Custom rules are code to maintain; any custom rule needs explicit approval.
+
+**Fallback:** if the alpha blocks the build, ktlint and Android Lint alone, and the uncovered rules go back to review.
+
+**Cost of reversing:** low. The configuration lives in `config/detekt/detekt.yml` and one build convention.
 
 ## Decisions to be made later
 

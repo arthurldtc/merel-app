@@ -1,0 +1,156 @@
+# Merel rules on top of detekt's default configuration (buildUponDefaultConfig).
+# Each entry enforces a rule of .claude/CLAUDE.md.
+#
+# Generated code (design/generated/) is analysed, so that the code using it resolves, but
+# none of its findings are reported: every rule set excludes it, and so does every rule that
+# defines its own excludes (which replace the rule set's). The list below repeats detekt's
+# default test folders for those rules.
+
+config:
+  warningsAsErrors: true
+
+comments:
+  excludes: &generated ['**/design/generated/**']
+  KDocReferencesNonPublicProperty:
+    excludes: &generatedAndTests
+      - '**/design/generated/**'
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/androidHostTest/**'
+      - '**/androidDeviceTest/**'
+      - '**/jsTest/**'
+      - '**/iosTest/**'
+  UndocumentedPublicClass:
+    excludes: *generatedAndTests
+  UndocumentedPublicFunction:
+    excludes: *generatedAndTests
+  UndocumentedPublicProperty:
+    excludes: *generatedAndTests
+  # Every Kotlin and Gradle file starts with the SPDX licence header.
+  AbsentOrWrongFileLicense:
+    active: true
+    licenseTemplate: '// SPDX-License-Identifier: AGPL-3.0-only'
+
+complexity:
+  excludes: *generated
+  StringLiteralDuplication:
+    excludes: *generatedAndTests
+  TooManyFunctions:
+    excludes: *generatedAndTests
+
+coroutines:
+  excludes: *generated
+  # Structured concurrency only.
+  GlobalCoroutineUsage:
+    active: true
+
+empty-blocks:
+  excludes: *generated
+
+exceptions:
+  excludes: *generated
+  InstanceOfCheckForException:
+    excludes: *generatedAndTests
+  ThrowingExceptionsWithoutMessageOrCause:
+    excludes: *generatedAndTests
+  TooGenericExceptionCaught:
+    excludes: *generatedAndTests
+
+naming:
+  excludes: *generated
+  # Composable functions are named like types, as Compose requires (detekt's Compose guidance).
+  FunctionNaming:
+    excludes: *generatedAndTests
+    ignoreAnnotated: ['Composable']
+
+performance:
+  excludes: *generated
+  ForEachOnRange:
+    excludes: *generatedAndTests
+  SpreadOperator:
+    excludes: *generatedAndTests
+
+potential-bugs:
+  excludes: *generated
+  # No lateinit except where a framework requires it.
+  LateinitUsage:
+    active: true
+    excludes: *generatedAndTests
+  MissingPackageDeclaration:
+    excludes: ['**/design/generated/**', '**/*.kts']
+  UnsafeCallOnNullableType:
+    excludes: *generatedAndTests
+
+style:
+  excludes: *generated
+  MagicNumber:
+    excludes:
+      - '**/design/generated/**'
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/androidHostTest/**'
+      - '**/androidDeviceTest/**'
+      - '**/jsTest/**'
+      - '**/iosTest/**'
+      - '**/*.kts'
+  # Compose previews are private and only called by the IDE.
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview']
+  # No TODO in committed code: implement it or open an issue.
+  ForbiddenComment:
+    comments:
+      - reason: 'Implement it or open an issue.'
+        value: 'TODO'
+      - reason: 'Implement it or open an issue.'
+        value: 'FIXME'
+  # No hardcoded color or dimension: outside the theme package, screens and components
+  # use MerelTheme tokens, so they never need these imports.
+  ForbiddenImport:
+    active: true
+    excludes: ['**/design/generated/**', '**/eu/merel/ui/theme/**']
+    forbiddenImports:
+      - reason: 'Use a MerelTheme color token.'
+        value: 'androidx.compose.ui.graphics.Color'
+      - reason: 'Use a MerelDimens token.'
+        value: 'androidx.compose.ui.unit.dp'
+      - reason: 'Use a MerelTheme text style.'
+        value: 'androidx.compose.ui.unit.sp'
+      - reason: 'Use a MerelTheme text style.'
+        value: 'androidx.compose.ui.unit.em'
+  # No logging API at all, so health data can never reach a log.
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'kotlin.io.print'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'kotlin.io.println'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.v'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.d'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.i'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.w'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.e'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.wtf'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'android.util.Log.println'
+      - reason: 'No logging API: health data must never reach a log.'
+        value: 'java.util.logging.Logger.getLogger'
+      - reason: 'Structured concurrency only: runBlocking is for tests and main.'
+        value: 'kotlinx.coroutines.runBlocking'
+
+ktlint:
+  excludes: *generated
