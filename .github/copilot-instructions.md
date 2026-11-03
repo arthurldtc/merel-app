@@ -6,8 +6,9 @@ When reviewing a pull request, apply the checks below in order of priority. Be d
 
 ## 1. Security and privacy: flag everything
 
-- Any cryptographic code outside `core/security`, or any direct libsodium call elsewhere.
-- Any custom cryptography: own primitive, mode, padding, KDF, random source or comparison of secrets that is not constant time.
+- Any cryptographic code outside `core/security`, or any direct libsodium call elsewhere. Single exception: on the server, hashing the derived authentication secret with the JDK's SHA-256 (decision D12).
+- Any custom cryptography: own primitive, mode, padding, KDF or random source.
+- Any comparison of secrets or MACs that is not constant time: libsodium's functions in `core/security`, `MessageDigest.isEqual` on the server. Flag any `==`, `equals` or `contentEquals` on a secret.
 - Any secret, key, password or recovery word held in a `String`, or not wiped after use when the API allows it.
 - Any health data, key, password, token or recovery word reaching a log, an exception message, a notification, a test fixture or an analytics call.
 - Any encrypted blob without a format version or without associated data binding it to its context.

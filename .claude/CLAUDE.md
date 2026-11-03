@@ -82,7 +82,8 @@ docs/         documentation and decision register
 ## Security rules for code
 
 - Secrets live in `ByteArray`, never in `String`, and are wiped after use when the API allows it.
-- Compare secrets and MACs only with libsodium's constant-time functions.
+- Compare secrets and MACs only in constant time: libsodium's functions in `core/security`; on the server, `MessageDigest.isEqual` from the JDK (decision D12). Never `==`, `equals` or `contentEquals` on secrets.
+- The server's only cryptography is hashing the derived authentication secret with the JDK's SHA-256 (D12). Any other cryptography on the server needs approval and a decision register entry.
 - Every encrypted blob carries a format version and uses authenticated encryption with associated data that binds it to its context (purpose, version, identifier).
 - Crypto failures fail closed: a decryption or verification error stops the operation and is reported, never retried silently or skipped.
 - Every crypto function is covered by official test vectors and by round-trip and tampering tests.
@@ -129,7 +130,7 @@ Read `docs/design-system.md` before building any UI.
 - Never merge, rebase shared history or force-push without the human asking.
 - Conventional Commits: `feat(scope): …`, `fix(scope): …`, `refactor`, `docs`, `test`, `chore`. Scopes: `data`, `security`, `backup`, `protocol`, `domain`, `android`, `server`, `design`, `docs`.
 - The repository will be public: messages describe what changed and why, for the product. No internal context.
-- AI assistance is assumed and stated in the README. A `Co-Authored-By` line is acceptable. Never include links to claude.ai sessions in commits, pull requests or release notes; remove any such link a tool adds.
+- AI assistance is assumed; the README does not mention it. A `Co-Authored-By` line is acceptable. Never include links to claude.ai sessions in commits, pull requests or release notes; remove any such link a tool adds.
 
 ---
 
