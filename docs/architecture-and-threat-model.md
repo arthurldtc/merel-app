@@ -80,7 +80,7 @@ The app keeps its own encrypted copy of the data in addition to Health Connect. 
 - **Database key** generated randomly on the device, itself encrypted with an Android Keystore key, protected by the device's secure hardware when available (StrongBox chip, otherwise the trusted execution environment).
 - **Optional app lock** with fingerprint, face or PIN, for a phone that is lent or left unlocked.
 - **Protected screens:** content hidden in the recent apps preview and screenshots blocked on sensitive screens (can be turned off).
-- **Excluded from Android system backup:** the database and keys never go to the manufacturer's cloud; our own encrypted backup replaces it.
+- **Excluded from Android system backup:** the database and keys never go to the manufacturer's cloud, nor to another phone through Android's device-to-device transfer; our own encrypted backup replaces it. A build check fails if a variant's manifest re-enables either.
 
 **Flow with Health Connect:** read the data the user authorises, import it into the encrypted database, and write back only entries made in our app. Each data category has a separate permission, revocable at any time in Android settings. If Health Connect is not available on the device, version 1 works in a degraded mode limited to manual entry, and the app explains why to the user.
 
